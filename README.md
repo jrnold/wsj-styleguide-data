@@ -1,5 +1,7 @@
 # WSJ chart style, 2010 to 2014: data
 
+**Status: stable.** Data complete; corrections welcome.
+
 The readings, measurements and scripts behind the two [ggthemes](https://github.com/jrnold/ggthemes) articles on
 the *Wall Street Journal*'s charts of 2010 to 2014: "The Wall Street Journal chart style, 2010 to 2014", which
 describes the style, and "The evidence for the WSJ chart style, 2010 to 2014", which gives the counts and methods
