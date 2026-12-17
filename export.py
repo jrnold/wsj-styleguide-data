@@ -1,8 +1,9 @@
 """Export the WSJ corpus readings and measurements for the style-guide article.
 
-usage: python3 export.py MANIFEST_TSV OUT_DIR
+usage: python3 export.py OUT_DIR
 
 Inputs (this directory):
+  manifest.tsv          the Wayback Machine capture of each chart: timestamp, original URL, size, SHA-256
   kept_sorted.txt       the 2,271 charts kept: 388 from the Asia desks and 1,883 from the US desks (corpus
                         chart-list.txt minus images marked "remove")
   us_sample.txt         sample_us.py: the 405 US-desk charts that were read
@@ -16,13 +17,15 @@ Inputs (this directory):
   readings-us.jsonl     one reading at 2x of each sampled US-desk chart, with the fields of the three readings above
                         (the callout reading nested as "callout"), and of 24 Asia-desk charts to compare the readers
   textcolor.csv         textcolor.py: darkness of the type in the title, subtitle and source lines
+  label_colors.csv      label_colors.py: label colour against line colour, for directly labeled series
   ylabel-check.csv      y-label alignment of 48 charts sampled from periods B to D (16 each), read by eye at 3x;
                         it replaces the readings' y_label_align, which took a unit hanging off a one-digit top label
                         for left alignment
 
 Writes charts.csv (one row per chart; `read` marks the charts that were read, and the reading columns of the others
 are empty), inks.csv (colour family counts by period and desk), callouts.csv (one row per read chart with a number
-callout) and ylabel-check.csv (copied) to OUT_DIR.
+callout), and label-colors.csv and ylabel-check.csv (copied) to OUT_DIR. The `image` column links to the raw image
+of the capture (the Wayback Machine's `im_` form), not to the archive's page around it.
 """
 
 import csv
@@ -34,10 +37,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 here = Path(__file__).parent
-manifest_path, out_dir = Path(sys.argv[1]), Path(sys.argv[2])
+out_dir = Path(sys.argv[1])
 
 kept = [l.strip() for l in open(here / "kept_sorted.txt") if l.strip()]
-manifest = {r["file"]: r for r in csv.DictReader(open(manifest_path), delimiter="\t")}
+manifest = {r["file"]: r for r in csv.DictReader(open(here / "manifest.tsv"), delimiter="\t")}
 fields = {r["file"]: r["field"] for r in csv.DictReader(open(here / "fields.csv"))}
 fclass = dict(l.split() for l in open(here / "fieldclass.txt"))
 bands = {r["file"]: float(r["band_share"]) for r in csv.DictReader(open(here / "bands.csv"))}
@@ -127,7 +130,7 @@ for f in kept:
         "read": j(read),
         "title": a["title"] or "",
         "subtitle": a.get("subtitle") or "",
-        "image": f"https://web.archive.org/web/{man['timestamp']}/{man['original']}",
+        "image": f"https://web.archive.org/web/{man['timestamp']}im_/{man['original']}",
         "width": man["width"],
         "field": fclass[f],
         "field_hex": fields[f],
@@ -201,4 +204,5 @@ with open(out_dir / "callouts.csv", "w", newline="") as fh:
             wr.writerow([c["file"], period_of[c["file"]], desks_of[c["file"]], c["n_callouts"]] +
                         [j(c.get(k)) for k in keys])
 (out_dir / "ylabel-check.csv").write_text((here / "ylabel-check.csv").read_text())
+(out_dir / "label-colors.csv").write_text((here / "label_colors.csv").read_text())
 print(len(rows), "charts")
