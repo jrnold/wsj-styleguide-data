@@ -50,3 +50,8 @@ python3 export.py path/to/ggthemes/vignettes/articles/wsj-2010-2014
 ```
 
 The readings came from Claude subagents and are kept as they were recorded; they are not rerun.
+
+## License
+
+The scripts, readings and measurements are under the MIT license (`LICENSE`). The chart images they describe are
+not, and are not distributed here.
